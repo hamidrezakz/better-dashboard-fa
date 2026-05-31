@@ -1,0 +1,28 @@
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
+import { organization } from "better-auth/plugins";
+import { env } from "@/env";
+import { prisma } from "@/lib/prisma";
+
+export const auth = betterAuth({
+  trustedOrigins: [
+    env.BETTER_AUTH_URL,
+    env.NEXT_PUBLIC_BETTER_AUTH_URL,
+    "http://localhost:3000",
+  ].filter(Boolean) as string[],
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
+  emailAndPassword: {
+    enabled: true,
+  },
+  plugins: [
+    nextCookies(),
+    organization({
+      teams: {
+        enabled: true,
+      },
+    }),
+  ],
+});
